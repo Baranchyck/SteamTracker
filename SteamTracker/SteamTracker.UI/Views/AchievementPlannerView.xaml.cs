@@ -223,7 +223,7 @@ public partial class AchievementPlannerView : UserControl
             return;
         }
 
-        if (!int.TryParse(TargetBox.Text, out var points) || points < 1 || points > maxPoints)
+        if (!GoalInput.TryParse(TargetBox.Text, maxPoints, out var points))
         {
             ShowRoadmapHint($"Введи число від 1 до {maxPoints}.", isError: true);
             RenderRows();
@@ -339,7 +339,7 @@ public partial class AchievementPlannerView : UserControl
 
     // У поле можна ввести лише цифри
     private void Target_PreviewTextInput(object sender, TextCompositionEventArgs e) =>
-        e.Handled = !e.Text.All(char.IsDigit);
+        e.Handled = !e.Text.All(char.IsAsciiDigit);
 
     private async void FakeMode_Checked(object sender, RoutedEventArgs e)
     {

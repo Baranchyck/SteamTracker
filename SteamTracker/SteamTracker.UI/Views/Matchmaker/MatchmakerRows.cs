@@ -39,7 +39,7 @@ public sealed class ParticipantRow : INotifyPropertyChanged
     public string Initial { get; }
     public bool IsCurrentUser { get; }
 
-    /// <summary>null — рядок додано вручну, SteamID стане відомий лише з відповіді сервісу.</summary>
+    /// <summary>null — рядок додано вручну за ніком, SteamID стане відомий лише з відповіді сервісу.</summary>
     public string? SteamId { get; }
 
     public bool IsSelected
