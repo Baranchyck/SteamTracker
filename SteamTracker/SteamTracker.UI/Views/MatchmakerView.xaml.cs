@@ -6,6 +6,7 @@ using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
+using SteamTracker.Services.SteamIds;
 using SteamTracker.UI.Controls;
 using SteamTracker.UI.Fakes;
 using SteamTracker.UI.Views.FriendsRadar;
@@ -47,6 +48,7 @@ public partial class MatchmakerView : UserControl
         InitializeComponent();
 
         ParticipantsList.ItemsSource = _rows;
+        AddBox.MaxLength = SteamIdInput.MaxLength;
 
 #if DEBUG
         if (matchmaker is FakeMatchmakerService)
@@ -202,10 +204,27 @@ public partial class MatchmakerView : UserControl
             return;
         }
 
+        var parsed = SteamIdInput.Parse(text);
+        if (parsed.SteamId is not null && parsed.SteamId == _auth.CurrentUser?.SteamId)
+        {
+            ShowAddMessage("Це твій профіль, ти вже в складі.");
+            return;
+        }
+
+        // SteamID і посилання на той самий профіль мають збігатися, тож далі працюємо з самим SteamID
+        text = parsed.SteamId ?? text;
+
         // Той самий гравець, що вже в списку (за SteamID чи ніком), просто вибираємо, а не дублюємо
         var existing = _rows.FirstOrDefault(r => !r.IsCurrentUser
             && (string.Equals(r.Input, text, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(r.Name, text, StringComparison.CurrentCultureIgnoreCase)));
+
+        // Після пошуку в списку: нік друга може бути кирилицею, а нового гравця шукаємо лише за SteamID, посиланням чи custom URL
+        if (existing is null && !parsed.IsValid)
+        {
+            ShowAddMessage(parsed.Message!);
+            return;
+        }
 
         if (existing is { IsSelected: true })
         {
@@ -215,8 +234,7 @@ public partial class MatchmakerView : UserControl
 
         if (SelectedFriends >= MaxFriends)
         {
-            AddMessageText.Text = $"Можна обрати не більше {MaxFriends} гравців, крім тебе.";
-            AddMessageText.Visibility = Visibility.Visible;
+            ShowAddMessage($"Можна обрати не більше {MaxFriends} гравців, крім тебе.");
             return;
         }
 
@@ -226,8 +244,8 @@ public partial class MatchmakerView : UserControl
         }
         else
         {
-            // SteamID тут невідомий: сервіс розпізнає ввід (SteamID64, посилання, нік) і поверне, хто це
-            var row = new ParticipantRow(text, text, "", FriendStatus.AvatarBrush(text), FriendStatus.Initial(text), false, null)
+            // Для ніка SteamID ще невідомий: його визначить сервіс під час пошуку
+            var row = new ParticipantRow(text, text, "", FriendStatus.AvatarBrush(text), FriendStatus.Initial(text), false, parsed.SteamId)
             {
                 IsSelected = true
             };
@@ -238,6 +256,12 @@ public partial class MatchmakerView : UserControl
         }
 
         AddBox.Clear();
+    }
+
+    private void ShowAddMessage(string text)
+    {
+        AddMessageText.Text = text;
+        AddMessageText.Visibility = Visibility.Visible;
     }
 
     // ---------- пошук ----------
