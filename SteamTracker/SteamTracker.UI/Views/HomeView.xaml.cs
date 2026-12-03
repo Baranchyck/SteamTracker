@@ -55,7 +55,7 @@ public partial class HomeView : UserControl
         await RefreshAllAsync();
     }
 
-    /// <summary>«Оновити дані»: обидва блоки разом; кнопка вимкнена, поки йдуть запити.</summary>
+    /// <summary>Кнопка «оновити»: обидва блоки разом; поки йдуть запити, кнопка вимкнена, а її іконка крутиться.</summary>
     private async Task RefreshAllAsync()
     {
         RefreshButton.IsEnabled = false;
