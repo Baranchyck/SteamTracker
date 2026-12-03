@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Views.FriendsRadar;
@@ -25,13 +26,15 @@ public partial class HomeView : UserControl
     private readonly ILibraryService _library;
     private readonly IAuthService _auth;
     private readonly IFriendsRadarService _friends;
+    private readonly ILogger<HomeView> _logger;
 
     // Окремий токен на кожен блок: «Повторити» в одному не скасовує завантаження іншого
     private CancellationTokenSource? _libraryCts;
     private CancellationTokenSource? _friendsCts;
 
-    public HomeView(ILibraryService library, IAuthService auth, IFriendsRadarService friends)
+    public HomeView(ILibraryService library, IAuthService auth, IFriendsRadarService friends, ILogger<HomeView> logger)
     {
+        _logger = logger;
         _library = library;
         _auth = auth;
         _friends = friends;
@@ -105,11 +108,11 @@ public partial class HomeView : UserControl
         {
             // Пішли з екрана або вже запущено нове завантаження
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити бібліотеку для головної");
                 ShowLibraryUnavailable(BannerKind.Error,
                     "Не вдалося отримати бібліотеку: немає інтернету або Steam не відповідає.", "Повторити");
             }
@@ -223,11 +226,11 @@ public partial class HomeView : UserControl
         {
             // Пішли з екрана або вже запущено нове завантаження
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити друзів для головної");
                 ShowFriendsUnavailable(BannerKind.Error,
                     "Не вдалося отримати друзів: немає інтернету або Steam не відповідає.", "Повторити");
             }

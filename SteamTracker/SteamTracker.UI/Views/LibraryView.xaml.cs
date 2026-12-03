@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Controls;
@@ -16,14 +17,16 @@ public partial class LibraryView : UserControl
     private const double BarMaxWidth = 110;
 
     private readonly ILibraryService _library;
+    private readonly ILogger<LibraryView> _logger;
     private CancellationTokenSource? _loadCts;
 
     // XAML виставляє початкові значення (IsSelected, IsChecked) ще в InitializeComponent,
     // і їхні обробники не повинні запускати завантаження до того, як екран готовий
     private readonly bool _isReady;
 
-    public LibraryView(ILibraryService library)
+    public LibraryView(ILibraryService library, ILogger<LibraryView> logger)
     {
+        _logger = logger;
         _library = library;
         InitializeComponent();
 
@@ -123,11 +126,11 @@ public partial class LibraryView : UserControl
         {
             // Скасовано: пішли з екрана або вже запущено новий запит
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити бібліотеку");
                 ShowError();
             }
         }
