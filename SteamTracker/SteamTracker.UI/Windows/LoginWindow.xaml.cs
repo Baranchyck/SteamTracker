@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Exceptions;
 
@@ -10,15 +11,17 @@ namespace SteamTracker.UI.Windows;
 public partial class LoginWindow : Window
 {
     private readonly IAuthService _auth;
+    private readonly ILogger<LoginWindow> _logger;
     private CancellationTokenSource? _loginCts;
 
     /// <summary>Вхід успішний: App відкриває головне вікно.</summary>
     public event EventHandler? LoggedIn;
 
-    public LoginWindow(IAuthService auth)
+    public LoginWindow(IAuthService auth, ILogger<LoginWindow> logger)
     {
         InitializeComponent();
         _auth = auth;
+        _logger = logger;
     }
 
     private async void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -35,8 +38,17 @@ public partial class LoginWindow : Window
         {
             // Користувач сам скасував вхід: просто повертаємось до звичайного стану
         }
+        catch (OperationCanceledException) when (_loginCts.IsCancellationRequested)
+        {
+            // Те саме, але скасували вже після браузера, поки завантажувався профіль
+        }
         catch (AuthFailedException)
         {
+            ShowError("Не вдалося увійти через Steam. Спробуй ще раз.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Непередбачена помилка під час входу");
             ShowError("Не вдалося увійти через Steam. Спробуй ще раз.");
         }
         finally

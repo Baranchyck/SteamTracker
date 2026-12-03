@@ -85,6 +85,9 @@ public partial class MatchmakerView : UserControl
                 FriendStatus.AvatarBrush(user.SteamId), FriendStatus.Initial(user.PersonaName), true, user.SteamId));
         }
 
+        FriendsHintText.Visibility = Visibility.Collapsed;
+        FriendsRetryButton.Visibility = Visibility.Collapsed;
+
         try
         {
             var friends = await _radar.GetFriendsAsync(new RadarFilter(), cts.Token);
@@ -97,12 +100,19 @@ public partial class MatchmakerView : UserControl
             {
                 ShowFriendsHint(friends.Status == DataStatus.Private
                     ? "Список друзів прихований у Steam. Додай гравців за SteamID нижче."
-                    : "Не вдалося завантажити друзів. Додай гравців за SteamID нижче.");
+                    : "Не вдалося завантажити друзів. Додай гравців за SteamID нижче.",
+                    canRetry: friends.Status == DataStatus.Error);
                 return;
             }
 
             foreach (var friend in friends.Value ?? Array.Empty<PlayerPresence>())
             {
+                // Після «Повторити» друг міг уже бути доданий вручну за SteamID
+                if (_rows.Any(r => r.Input == friend.SteamId))
+                {
+                    continue;
+                }
+
                 AddRow(new ParticipantRow(friend.PersonaName, friend.SteamId, friend.AvatarUrl,
                     FriendStatus.AvatarBrush(friend.SteamId), FriendStatus.Initial(friend.PersonaName), false, friend.SteamId));
             }
@@ -123,7 +133,7 @@ public partial class MatchmakerView : UserControl
             if (!cts.IsCancellationRequested)
             {
                 _logger.LogError(ex, "Не вдалося завантажити друзів для матчмейкера");
-                ShowFriendsHint("Не вдалося завантажити друзів. Додай гравців за SteamID нижче.");
+                ShowFriendsHint("Не вдалося завантажити друзів. Додай гравців за SteamID нижче.", canRetry: true);
             }
         }
         finally
@@ -136,11 +146,14 @@ public partial class MatchmakerView : UserControl
         }
     }
 
-    private void ShowFriendsHint(string text)
+    private void ShowFriendsHint(string text, bool canRetry = false)
     {
         FriendsHintText.Text = text;
         FriendsHintText.Visibility = Visibility.Visible;
+        FriendsRetryButton.Visibility = canRetry ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private async void FriendsRetry_Click(object sender, RoutedEventArgs e) => await LoadFriendsAsync();
 
     private void AddRow(ParticipantRow row)
     {
