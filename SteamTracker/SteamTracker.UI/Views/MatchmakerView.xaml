@@ -127,6 +127,8 @@
                             <!-- Друзів не вдалося завантажити (приховані, помилка) — гравців можна додати вручну -->
                             <TextBlock x:Name="FriendsHintText" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"
                                        Visibility="Collapsed" Margin="0,4,0,0" />
+                            <Button x:Name="FriendsRetryButton" Content="Повторити" Style="{StaticResource SecondaryButton}" FontSize="12"
+                                    HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" Click="FriendsRetry_Click" />
                         </StackPanel>
                     </ScrollViewer>
 

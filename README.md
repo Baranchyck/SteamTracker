@@ -65,8 +65,7 @@ Steam зберігає багато даних про гравця, але по�
 1. Відкрий [запуски CI на `main`](https://github.com/Baranchyck/SteamTracker/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush) і вибери останній успішний.
 2. Внизу сторінки, в розділі **Artifacts**, завантаж `SteamTracker-win-x64` (потрібен вхід у GitHub).
 3. Розпакуй архів. На комп'ютері має бути [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0).
-4. Скопіюй `appsettings.example.json` у `appsettings.json` в тій самій папці. У шаблоні ввімкнені фейкові дані, тож ключ Steam API не потрібен. Для справжнього Steam впиши ключ і постав `"UseFakes": false`.
-5. Запусти `SteamTracker.UI.exe`.
+4. Запусти `SteamTracker.UI.exe`. Без ключа Steam натисни «Подивитися без ключа», і застосунок відкриється на тестових даних.
 
 Артефакти зберігаються на GitHub обмежений час (типово 90 днів).
 
@@ -114,7 +113,7 @@ Steam зберігає багато даних про гравця, але по�
 
 Потрібен Steam Web API key: https://steamcommunity.com/dev/apikey (потрібен акаунт Steam і будь-який домен, наприклад `localhost`).
 
-**Ключ ніколи не комітимо.** Без ключа (і без `"UseFakes": true`) застосунок при старті покаже помилку «Задай Steam:ApiKey».
+**Ключ ніколи не комітимо.** Без ключа (і без `"UseFakes": true`) застосунок при старті попросить ввести ключ або запропонує подивитися без нього.
 
 **Для розробки — user-secrets.** З папки `SteamTracker/`:
 
@@ -124,7 +123,9 @@ dotnet user-secrets set "Steam:ApiKey" "<твій ключ>" --project SteamTrac
 
 Секрет зберігається поза репозиторієм, у `%APPDATA%\Microsoft\UserSecrets\`.
 
-**Для зібраного `.exe` — `appsettings.json`.** Скопіюй `SteamTracker.UI/appsettings.example.json` в `appsettings.json` поруч із `.exe` (або в `SteamTracker.UI/` перед `dotnet build`; `dotnet publish` цей файл навмисно не копіює, щоб ключ не потрапив у збірку для роздачі), впиши ключ і постав `"UseFakes": false`. `appsettings.json` є в `.gitignore`. Якщо ключ задано в обох місцях, user-secrets мають пріоритет.
+**Для зібраного `.exe` — просто запусти його.** Застосунок попросить ключ, перевірить його у Steam і збереже зашифрованим у `%LocalAppData%\SteamTracker\steam-api-key.bin`. Щоб змінити ключ, видали цей файл і запусти застосунок знову.
+
+**Інший спосіб — `appsettings.json`.** Скопіюй `SteamTracker.UI/appsettings.example.json` в `appsettings.json` поруч із `.exe` (або в `SteamTracker.UI/` перед `dotnet build`; `dotnet publish` цей файл навмисно не копіює, щоб ключ не потрапив у збірку для роздачі), впиши ключ і постав `"UseFakes": false`. `appsettings.json` є в `.gitignore`. Якщо ключ задано в обох місцях, user-secrets мають пріоритет.
 
 ### Логи
 

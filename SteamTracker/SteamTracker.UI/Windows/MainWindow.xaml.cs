@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Views;
@@ -21,15 +22,17 @@ public partial class MainWindow : Window
     private readonly IAuthService _auth;
     private readonly IProfileStatusService _status;
     private readonly ViewFactory _views;
+    private readonly ILogger<MainWindow> _logger;
     private readonly DispatcherTimer _statusTimer;
     private CancellationTokenSource? _statusCts;
 
-    public MainWindow(IAuthService auth, IProfileStatusService status, ViewFactory views)
+    public MainWindow(IAuthService auth, IProfileStatusService status, ViewFactory views, ILogger<MainWindow> logger)
     {
         InitializeComponent();
         _auth = auth;
         _status = status;
         _views = views;
+        _logger = logger;
 
         _statusTimer = new DispatcherTimer { Interval = StatusRefreshInterval };
         _statusTimer.Tick += StatusTimer_Tick;
@@ -105,6 +108,12 @@ public partial class MainWindow : Window
         {
             return;
         }
+        catch (Exception ex)
+        {
+            // Статус не критичний: картка покаже запасний текст, а за хвилину спробуємо знову
+            _logger.LogError(ex, "Не вдалося оновити статус користувача");
+            presence = null;
+        }
 
         // Поки чекали, міг стартувати новіший запит або змінитися користувач
         if (cts != _statusCts || _auth.CurrentUser?.SteamId != user.SteamId)
@@ -142,8 +151,17 @@ public partial class MainWindow : Window
     private async void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
         LogoutButton.IsEnabled = false;
-        // Після виходу App отримає CurrentUserChanged і поверне на екран входу
-        await _auth.LogoutAsync();
+        try
+        {
+            // Після виходу App отримає CurrentUserChanged і поверне на екран входу
+            await _auth.LogoutAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Не вдалося вийти з акаунту");
+            LogoutButton.IsEnabled = true;
+            ErrorWindow.Show("Не вдалося вийти з акаунту", "Спробуй ще раз.\n\n" + ErrorWindow.LogHint);
+        }
     }
 
     // Відмічаємо пункт меню з потрібним Tag — далі все робить NavItem_Checked, і меню показує правильний пункт
