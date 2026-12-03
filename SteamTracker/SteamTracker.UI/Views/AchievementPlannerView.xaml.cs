@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Controls;
@@ -18,6 +19,7 @@ public partial class AchievementPlannerView : UserControl
     private const double BarMaxWidth = 160;
 
     private readonly IAchievementService _achievements;
+    private readonly ILogger<AchievementPlannerView> _logger;
     private CancellationTokenSource? _gamesCts;
     private CancellationTokenSource? _planCts;
 
@@ -29,8 +31,9 @@ public partial class AchievementPlannerView : UserControl
     // і їхні обробники не повинні нічого рахувати до того, як екран готовий
     private readonly bool _isReady;
 
-    public AchievementPlannerView(IAchievementService achievements)
+    public AchievementPlannerView(IAchievementService achievements, ILogger<AchievementPlannerView> logger)
     {
+        _logger = logger;
         _achievements = achievements;
         InitializeComponent();
 
@@ -92,11 +95,11 @@ public partial class AchievementPlannerView : UserControl
         {
             // Скасовано: пішли з екрана або вже запущено новий запит
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити ігри з досягненнями");
                 ShowError();
             }
         }
@@ -146,11 +149,11 @@ public partial class AchievementPlannerView : UserControl
         {
             // Скасовано: обрали іншу гру або пішли з екрана
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити план досягнень для гри {AppId}", appId);
                 ShowError();
             }
         }

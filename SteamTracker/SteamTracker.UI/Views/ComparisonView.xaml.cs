@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Controls;
@@ -19,6 +20,7 @@ public partial class ComparisonView : UserControl
 
     private readonly ILibraryService _library;
     private readonly IComparisonService _comparison;
+    private readonly ILogger<ComparisonView> _logger;
     private CancellationTokenSource? _loadCts;
 
     // Ігри для випадного списку; завантажуються один раз, далі перемикається лише порівняння
@@ -30,8 +32,9 @@ public partial class ComparisonView : UserControl
     // XAML виставляє IsChecked ще в InitializeComponent, і обробники не повинні запускати завантаження раніше
     private readonly bool _isReady;
 
-    public ComparisonView(ILibraryService library, IComparisonService comparison)
+    public ComparisonView(ILibraryService library, IComparisonService comparison, ILogger<ComparisonView> logger)
     {
+        _logger = logger;
         _library = library;
         _comparison = comparison;
         InitializeComponent();
@@ -145,11 +148,11 @@ public partial class ComparisonView : UserControl
         {
             // Скасовано: пішли з екрана або вже вибрано іншу гру
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити порівняння часу гри");
                 ShowError(ReloadAll);
             }
         }

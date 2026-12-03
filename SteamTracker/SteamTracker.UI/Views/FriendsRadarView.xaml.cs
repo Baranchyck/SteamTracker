@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Controls;
@@ -15,6 +16,7 @@ namespace SteamTracker.UI.Views;
 public partial class FriendsRadarView : UserControl
 {
     private readonly IFriendsRadarService _radar;
+    private readonly ILogger<FriendsRadarView> _logger;
     private CancellationTokenSource? _loadCts;
 
     // Повний список із останнього оновлення: з нього рахуються легенда й лічильники фільтра
@@ -23,8 +25,9 @@ public partial class FriendsRadarView : UserControl
     // XAML виставляє IsChecked ще в InitializeComponent, і обробник фільтра не повинен запускати завантаження раніше
     private readonly bool _isReady;
 
-    public FriendsRadarView(IFriendsRadarService radar)
+    public FriendsRadarView(IFriendsRadarService radar, ILogger<FriendsRadarView> logger)
     {
+        _logger = logger;
         _radar = radar;
         InitializeComponent();
 
@@ -108,11 +111,11 @@ public partial class FriendsRadarView : UserControl
         {
             // Скасовано: пішли з екрана або вже запущено новий запит
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити список друзів");
                 ShowError();
             }
         }

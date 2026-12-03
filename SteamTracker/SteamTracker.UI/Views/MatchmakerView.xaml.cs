@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Extensions.Logging;
 using SteamTracker.Domain.Abstractions;
 using SteamTracker.Domain.Models;
 using SteamTracker.UI.Controls;
@@ -25,6 +26,7 @@ public partial class MatchmakerView : UserControl
     private readonly IMatchmakerService _matchmaker;
     private readonly IFriendsRadarService _radar;
     private readonly IAuthService _auth;
+    private readonly ILogger<MatchmakerView> _logger;
     private readonly ObservableCollection<ParticipantRow> _rows = new();
 
     private CancellationTokenSource? _friendsCts;
@@ -36,8 +38,9 @@ public partial class MatchmakerView : UserControl
     // XAML виставляє IsChecked ще в InitializeComponent, і обробник перемикача не повинен нічого запускати раніше
     private readonly bool _isReady;
 
-    public MatchmakerView(IMatchmakerService matchmaker, IFriendsRadarService radar, IAuthService auth)
+    public MatchmakerView(IMatchmakerService matchmaker, IFriendsRadarService radar, IAuthService auth, ILogger<MatchmakerView> logger)
     {
+        _logger = logger;
         _matchmaker = matchmaker;
         _radar = radar;
         _auth = auth;
@@ -113,11 +116,11 @@ public partial class MatchmakerView : UserControl
         {
             // Скасовано: пішли з екрана
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося завантажити друзів для матчмейкера");
                 ShowFriendsHint("Не вдалося завантажити друзів. Додай гравців за SteamID нижче.");
             }
         }
@@ -293,11 +296,11 @@ public partial class MatchmakerView : UserControl
         {
             // Скасовано: пішли з екрана або запущено новий пошук
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // TODO: залогувати (коли з'явиться логер)
             if (!cts.IsCancellationRequested)
             {
+                _logger.LogError(ex, "Не вдалося знайти спільні ігри");
                 ShowError(null);
             }
         }
