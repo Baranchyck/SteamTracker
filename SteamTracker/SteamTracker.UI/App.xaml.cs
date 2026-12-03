@@ -23,7 +23,7 @@ public partial class App : Application
 
     private ServiceProvider? _provider;
     private ILoggerFactory? _loggerFactory;
-    private ILogger<App>? _logger;
+    private ILogger? _logger;
 
     public IServiceProvider Services => _provider
         ?? throw new InvalidOperationException("Контейнер ще не ініціалізовано.");
@@ -33,6 +33,9 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Першим ділом: помилка може статися де завгодно далі, навіть у вікні з ключем
+        SubscribeToUnhandledExceptions();
 
         IConfiguration configuration;
         try
@@ -64,7 +67,9 @@ public partial class App : Application
             configuration = completed;
         }
 
-        // Після ключа: логер маскує його в записах, тож має його знати
+        // Після ключа: логер маскує його в записах, тож має його знати.
+        // Тимчасовий логер (якщо помилка сталася ще до цього місця) більше не потрібен
+        _loggerFactory?.Dispose();
         _loggerFactory = LoggingSetup.CreateLoggerFactory(configuration);
         var logger = _logger = _loggerFactory.CreateLogger<App>();
 
@@ -140,6 +145,32 @@ public partial class App : Application
         _loggerFactory?.Dispose(); // останнім: під час Dispose сервіси ще можуть писати в лог
         base.OnExit(e);
     }
+
+    // Необроблені винятки — у лог (#90); що бачить користувач — ErrorWindow (#102)
+    private void SubscribeToUnhandledExceptions()
+    {
+        var handler = new GlobalExceptionHandler(
+            GetLogger,
+            (title, message) => ErrorWindow.Show(title, message + "\n\n" + ErrorWindow.LogHint));
+
+        DispatcherUnhandledException += (_, args) => args.Handled = handler.HandleDispatcherException(args.Exception);
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            handler.HandleDomainException(args.ExceptionObject, args.IsTerminating);
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            handler.HandleUnobservedTaskException(args.Exception);
+            // Інакше виняток вважається "загубленим"; у лог він уже записаний
+            args.SetObserved();
+        };
+    }
+
+    // Помилка може статися ще до основного логера (наприклад, у вікні з ключем) — тоді пишемо тимчасовим.
+    // Ключ у запитах до Steam він теж маскує: LogRedactor ховає key= у будь-якому URL
+    private ILogger GetLogger() =>
+        _logger ??= (_loggerFactory ??= LoggingSetup.CreateLoggerFactory(new ConfigurationBuilder().Build()))
+            .CreateLogger<App>();
 
     private void ShowLoginWindow()
     {

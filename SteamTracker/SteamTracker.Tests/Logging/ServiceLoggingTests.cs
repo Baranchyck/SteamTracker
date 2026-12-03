@@ -6,6 +6,7 @@ using SteamTracker.Domain.Models;
 using SteamTracker.Services.Auth;
 using SteamTracker.Services.Library;
 using SteamTracker.Services.PricePerHour;
+using SteamTracker.Services.Profile;
 
 namespace SteamTracker.Tests.Logging;
 
@@ -111,5 +112,24 @@ public class ServiceLoggingTests
         await service.LogoutAsync();
 
         VerifyLogged(logger, LogLevel.Information, Times.Once());
+    }
+
+    [Fact]
+    public async Task ProfileStatus_SteamApiException_LogsWarningWithExceptionAndReturnsNull()
+    {
+        var steamApi = new Mock<ISteamApiClient>();
+        var auth = new Mock<IAuthService>();
+        var logger = new Mock<ILogger<ProfileStatusService>>();
+        auth.Setup(a => a.CurrentUser).Returns(User);
+        steamApi.Setup(s => s.GetPlayerSummariesAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new SteamApiException("down"));
+
+        var status = await new ProfileStatusService(steamApi.Object, auth.Object, logger.Object).GetCurrentStatusAsync();
+
+        // Статус не критичний: картка покаже запасний текст, тож Warning, а не Error (#90)
+        Assert.Null(status);
+        VerifyLogged(logger, LogLevel.Warning, Times.Once(), withException: true);
+        VerifyLogged(logger, LogLevel.Error, Times.Never());
+        Assert.DoesNotContain(User.SteamId, LoggedText(logger));
     }
 }
