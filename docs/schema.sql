@@ -1,12 +1,22 @@
 ﻿-- SteamTracker — SQLite DDL
--- Виконується один раз при першому запуску застосунку (DataAccess-шар,
--- CREATE TABLE IF NOT EXISTS), якщо файл БД ще не існує.
+-- Файл вбудований у збірку SteamTracker.DataAccess як ресурс (EmbeddedResource, LogicalName="schema.sql")
+-- і виконується DatabaseInitializer.Initialize() при КОЖНОМУ запуску застосунку.
+-- Тому всі CREATE TABLE — з IF NOT EXISTS, а колонки, додані пізніше, доводить
+-- DatabaseInitializer.EnsureColumn() (наприклад, Users.TimeCreated).
 --
--- ВАЖЛИВО: PRAGMA нижче встановлюється на кожному з'єднанні окремо
--- (SqliteConnection.Open() -> ExecuteNonQuery("PRAGMA foreign_keys = ON;")),
--- сам він у схему не "зберігається".
+-- Файл БД: %LocalAppData%\SteamTracker\steamtracker.db
+--
+-- Зовнішні ключі вмикає SqliteConnectionFactory на кожному з'єднанні (ForeignKeys = true
+-- у рядку підключення); PRAGMA нижче — для запуску скрипта вручну, у схемі він не зберігається.
+--
+-- Застосунок читає й пише лише таблиці Users і Settings (кінець файлу).
+-- Таблиці Player ... Friendship — початковий проєкт кешу даних Steam у БД. Від нього
+-- відмовились на користь кешу в пам'яті (MemoryCache у сервісах), тож ці таблиці
+-- створюються, але код до них не звертається. Див. docs/db-model.md.
 
 PRAGMA foreign_keys = ON;
+
+-- ===== Зарезервовано (кеш Steam у БД, код не використовує) =====
 
 CREATE TABLE IF NOT EXISTS Player (
     SteamId64        INTEGER PRIMARY KEY,
@@ -68,6 +78,8 @@ CREATE TABLE IF NOT EXISTS Friendship (
     FOREIGN KEY (FriendId) REFERENCES Player (SteamId64) ON DELETE CASCADE,
     CHECK (FriendId != OwnerId)
 );
+
+-- ===== Використовується застосунком =====
 
 -- Поточний користувач застосунку + локальний кеш його профілю (авто-логін, офлайн).
 CREATE TABLE IF NOT EXISTS Users (

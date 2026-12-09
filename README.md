@@ -181,13 +181,13 @@ dotnet test SteamTracker/SteamTracker.sln
                              ▼
 ┌──────────────────────────────────────────────────────────┐
 │                  SteamTracker.Services                   │
-│              (бізнес-логіка, кеш, конфігурація)          │
+│        (бізнес-логіка, кеш у пам'яті, конфігурація)      │
 └──────────────┬─────────────────────────────┬─────────────┘
                │ uses                        │ uses
                ▼                             ▼
 ┌─────────────────────────────┐ ┌──────────────────────────┐
 │   SteamTracker.DataAccess   │ │ SteamTracker.Integrations│
-│   (ADO.NET, репозиторії)    │ │  (Steam Web API, OpenID) │
+│   (ADO.NET, репозиторії)    │ │ (Web API, Store, OpenID) │
 └──────────────┬──────────────┘ └────────────┬─────────────┘
                │ references                  │ references
                ▼                             ▼
@@ -197,7 +197,7 @@ dotnet test SteamTracker/SteamTracker.sln
 └──────────────────────────────────────────────────────────┘
 ```
 
-Детальніше: [документ архітектури](docs/architecture.md).
+Детальніше: [документ архітектури](docs/architecture.md) — правила залежностей, режим `UseFakes`, кешування, ключові рішення; [діаграми класів](docs/diagrams/class-diagram.md); [діаграми послідовності](docs/diagrams/sequence-diagrams.md); [модель даних](docs/db-model.md).
 
 ### Структура репозиторію
 
@@ -209,8 +209,8 @@ SteamTracker/
 └── SteamTracker/
     ├── SteamTracker.sln
     ├── SteamTracker.Domain/          # моделі, інтерфейси, винятки
-    ├── SteamTracker.Services/        # бізнес-логіка (Auth, Library), конфігурація
-    ├── SteamTracker.Integrations/    # Steam Web API (HttpClient), Steam OpenID
+    ├── SteamTracker.Services/        # бізнес-логіка: сервіс на кожен модуль, кеш у пам'яті
+    ├── SteamTracker.Integrations/    # Steam Web API, Steam Store (ціни), Steam OpenID
     ├── SteamTracker.DataAccess/      # SQLite через ADO.NET, репозиторії
     ├── SteamTracker.UI/              # WPF-клієнт
     │   ├── Windows/                  #   вікна: вхід, головне, ключ Steam, помилка
@@ -232,10 +232,11 @@ SteamTracker/
 | [Специфікація MVP](docs/steam-tracker-doc.md) | стек, MVP, функціональні та нефункціональні вимоги, ризики |
 | [Історії користувача](docs/steam-tracker-user-stories.md) | сценарії й критерії приймання |
 | [Use Case діаграма](docs/diagrams/use-case-diagram.md) | сценарії використання |
-| [Sequence діаграми](docs/diagrams/sequence-diagrams.md) | вхід і кешування профілю, планувальник досягнень |
+| [Діаграми класів](docs/diagrams/class-diagram.md) | сервіси, інтерфейси, інтеграції, репозиторії, екрани |
+| [Sequence діаграми](docs/diagrams/sequence-diagrams.md) | вхід і сесія, Achievement Planner, Matchmaker, ціна за годину з фолбеком |
 | [UI Flow](docs/UI_FLOW.md) | стани вікон і переходи між ними |
-| [Архітектура](docs/architecture.md) | компоненти, взаємодія, ключові рішення |
-| [Модель даних](docs/db-model.md) | ER-діаграма; [SQL-схема](docs/schema.sql) |
+| [Архітектура](docs/architecture.md) | 6 проєктів і правила залежностей, composition root, `UseFakes`, кешування, ключові рішення |
+| [Модель даних](docs/db-model.md) | таблиці `Users` і `Settings`, ER-діаграми; [SQL-схема](docs/schema.sql) |
 | [Стратегія тестування](docs/testing.md) | рівні тестів, крайові ситуації, правила для PR, запуск тестів і CI |
 | [Перевірка станів екранів](docs/ui-states-check.md) | стани «дані / порожньо / приватний / помилка» кожного екрана |
 | [Обробка помилок і журналювання](docs/error-handling.md) | що бачить користувач і що потрапляє в журнал при кожному збої; глобальні обробники |
