@@ -424,7 +424,7 @@ public partial class MatchmakerView : UserControl
     }
 
     private void ShowError(string? message) =>
-        ShowState(StateKind.Error, "Не вдалося підібрати ігри",
+        ShowState(StateKind.Error, "Не вдалося отримати дані",
             message ?? "Немає інтернету або Steam не відповідає. Застосунок працює далі.",
             "Повторити", Retry);
 

@@ -470,9 +470,17 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1" CornerRadius="6">
-                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="4,0" />
+                        <Grid>
+                            <!-- Підказка з Tag, поки поле порожнє (placeholder) -->
+                            <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{StaticResource TextSecondary}"
+                                       FontWeight="Normal" VerticalAlignment="Center" Margin="6,0" IsHitTestVisible="False" Visibility="Collapsed" />
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="4,0" />
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <!-- :focus -->
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Accent}" />

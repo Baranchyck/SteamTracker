@@ -222,7 +222,6 @@ public static class ServiceCollectionExtensions
         services.AddScreen<ComparisonView>("Comparison");
         services.AddScreen<FriendsRadarView>("FriendsRadar");
         services.AddScreen<MatchmakerView>("Matchmaker");
-        services.AddScreen<PricePerHourView>("PricePerHour");
         return services;
     }
 

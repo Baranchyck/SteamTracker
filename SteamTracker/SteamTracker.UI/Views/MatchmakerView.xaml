@@ -137,7 +137,7 @@
                         <DockPanel>
                             <Button x:Name="AddButton" DockPanel.Dock="Right" Content="Додати" Style="{StaticResource SecondaryButton}"
                                     FontSize="12" Margin="8,0,0,0" Click="Add_Click" />
-                            <TextBox x:Name="AddBox" Style="{StaticResource AddBox}" ToolTip="SteamID64, посилання на профіль або нік"
+                            <TextBox x:Name="AddBox" Style="{StaticResource AddBox}" ToolTip="SteamID64, посилання на профіль або нік" Tag="SteamID, посилання або нік"
                                      KeyDown="AddBox_KeyDown" TextChanged="AddBox_TextChanged" />
                         </DockPanel>
                         <TextBlock x:Name="AddMessageText" Style="{StaticResource Muted}" FontSize="12" Foreground="{StaticResource Danger}"
@@ -242,8 +242,10 @@
                 </Border>
 
                 <!-- Ще не шукали -->
-                <TextBlock x:Name="HintText" Grid.Row="1" Style="{StaticResource Muted}" VerticalAlignment="Top" TextWrapping="Wrap"
-                           Text="Познач учасників зліва й натисни «Знайти спільні ігри» — тут з’являться ігри, які є в усіх." />
+                <Border x:Name="HintText" Grid.Row="1" Style="{StaticResource SectionCard}" VerticalAlignment="Top">
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                               Text="Познач учасників зліва й натисни «Знайти спільні ігри» — тут з’являться ігри, які є в усіх." />
+                </Border>
 
                 <controls:StateView x:Name="StatePanel" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed" />
             </Grid>
