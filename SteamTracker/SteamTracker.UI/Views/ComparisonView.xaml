@@ -156,9 +156,9 @@
 
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="*" MaxWidth="300" />
                 </Grid.ColumnDefinitions>
 
                 <!-- Рейтинг за весь час -->
@@ -179,9 +179,10 @@
                                             <ColumnDefinition Width="10" />
                                             <ColumnDefinition Width="28" />
                                             <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="3*" />
                                             <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="160" />
+                                            <!-- Смужка вужчає разом із вікном, щоб на мінімальній ширині лишалось видимим ім'я -->
+                                            <ColumnDefinition Width="2*" MaxWidth="160" />
                                             <ColumnDefinition Width="12" />
                                             <ColumnDefinition Width="64" />
                                         </Grid.ColumnDefinitions>
@@ -223,7 +224,7 @@
                     <StackPanel>
                         <Border x:Name="WithoutGameCard" Style="{StaticResource SectionCard}" Margin="0,0,0,16">
                             <StackPanel>
-                                <ToggleButton x:Name="WithoutGameToggle" Style="{StaticResource CollapseHeader}">
+                                <ToggleButton x:Name="WithoutGameToggle" Style="{StaticResource CollapseHeader}" ToolTip="Згорнути або розгорнути список">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="Немає цієї гри" Style="{StaticResource Heading}" VerticalAlignment="Center" />
                                         <Border Style="{StaticResource Badge}" Margin="8,0,0,0">
@@ -241,7 +242,7 @@
 
                         <Border x:Name="PrivateCard" Style="{StaticResource SectionCard}">
                             <StackPanel>
-                                <ToggleButton x:Name="PrivateToggle" Style="{StaticResource CollapseHeader}">
+                                <ToggleButton x:Name="PrivateToggle" Style="{StaticResource CollapseHeader}" ToolTip="Згорнути або розгорнути список">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="Бібліотека прихована" Style="{StaticResource Heading}" VerticalAlignment="Center" />
                                         <Border Style="{StaticResource Badge}" Margin="8,0,0,0">

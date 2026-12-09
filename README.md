@@ -20,14 +20,26 @@ Steam зберігає багато даних про гравця, але по�
 
 ## Можливості
 
-| Модуль | Опис | Стан |
-|---|---|---|
-| Вхід через Steam | Steam OpenID у браузері, пароль застосунок не бачить; збереження сесії; вихід | ✅ UI і сервіс готові; справжній вхід чекає `GetPlayerSummaryAsync` |
-| Бібліотека | Список ігор, фільтр «ніколи не запускались», сортування | 🟡 сервіс готовий, екран у роботі |
-| Планувальник досягнень | Невиконані досягнення, відсортовані за глобальним % отримання | ⏳ заплановано (ядро MVP) |
-| Час гри з друзями | Лідерборд за годинами серед друзів | ⏳ заплановано |
-| Друзі-радар | Хто онлайн і у що грає | ⏳ заплановано |
-| Co-op Matchmaker | Спільні ігри в бібліотеках кількох гравців | ⏳ заплановано |
+| Модуль | Що робить |
+|---|---|
+| Вхід через Steam | вхід на офіційній сторінці Steam у браузері, пароль застосунок не бачить; сесія зберігається між запусками |
+| Головна | вік акаунту, загальний час, хто з друзів зараз у Steam, нещодавні ігри |
+| Бібліотека | усі ігри з часом гри, сортування, фільтр «ніколи не запускались», ігри майже без запуску |
+| Досягнення | незакриті досягнення від найпоширеніших; калькулятор: що закрити, щоб підняти прогрес на N пунктів |
+| Час гри з друзями | рейтинг друзів за часом у вибраній грі, хто грав останні 2 тижні |
+| Друзі-радар | хто онлайн і в що грає, фільтр «Вільні зараз» |
+| Co-op Matchmaker | ігри, які є в усіх вибраних гравців, від найпопулярнішої в компанії |
+
+### Скриншоти
+
+Знято на тестових даних (`"UseFakes": true`).
+
+| | |
+|---|---|
+| ![Головна](docs/screenshots/home.png) Головна | ![Бібліотека](docs/screenshots/library.png) Бібліотека |
+| ![Досягнення](docs/screenshots/achievements.png) Досягнення | ![Час гри з друзями](docs/screenshots/comparison.png) Час гри з друзями |
+| ![Друзі-радар](docs/screenshots/friends-radar.png) Друзі-радар | ![Co-op Matchmaker](docs/screenshots/matchmaker.png) Co-op Matchmaker |
+| ![Вхід](docs/screenshots/login.png) Вхід | ![Перший запуск без ключа](docs/screenshots/api-key.png) Перший запуск без ключа |
 
 Детальніше: [специфікація MVP](docs/steam-tracker-doc.md).
 
@@ -88,21 +100,17 @@ Steam зберігає багато даних про гравця, але по�
    git clone https://github.com/Baranchyck/SteamTracker.git
    ```
 
-2. Створи файл `SteamTracker/SteamTracker.UI/appsettings.json`:
-
-   ```json
-   { "UseFakes": true }
-   ```
-
-3. З кореня репозиторію запусти:
+2. З кореня репозиторію запусти:
 
    ```bash
    dotnet run --project SteamTracker/SteamTracker.UI
    ```
 
+3. У вікні «Підключи Steam» натисни «Подивитися без ключа».
+
 Відкриється вікно входу. Після «Увійти через Steam» (≈1,5 с) відкривається головне вікно з тестовим користувачем `test_player`.
 
-Додаткові прапорці фейків в `appsettings.json` (шаблон — [appsettings.example.json](SteamTracker/SteamTracker.UI/appsettings.example.json)):
+Щоб відкривати тестові дані одразу, без цього вікна, створи `SteamTracker/SteamTracker.UI/appsettings.json` з `{ "UseFakes": true }`. Додаткові прапорці фейків там же (шаблон — [appsettings.example.json](SteamTracker/SteamTracker.UI/appsettings.example.json)):
 
 | Ключ | Що робить |
 |---|---|
@@ -195,8 +203,8 @@ dotnet test SteamTracker/SteamTracker.sln
 
 ```text
 SteamTracker/
-├── .github/workflows/ci.yml      # CI: збірка + тести
-├── docs/                         # документація проєкту
+├── .github/workflows/            # CI: збірка, тести, перевірки якості й безпеки, публікація збірки
+├── docs/                         # документація проєкту, скриншоти (docs/screenshots)
 ├── README.md
 └── SteamTracker/
     ├── SteamTracker.sln
@@ -205,10 +213,12 @@ SteamTracker/
     ├── SteamTracker.Integrations/    # Steam Web API (HttpClient), Steam OpenID
     ├── SteamTracker.DataAccess/      # SQLite через ADO.NET, репозиторії
     ├── SteamTracker.UI/              # WPF-клієнт
-    │   ├── Windows/                  #   вікна: вхід, головне
+    │   ├── Windows/                  #   вікна: вхід, головне, ключ Steam, помилка
     │   ├── Views/                    #   екрани модулів усередині головного вікна
     │   ├── Styles/                   #   кольори, текст, контроли
     │   ├── Fakes/                    #   фейкові сервіси і тестові дані
+    │   ├── Logging/                  #   журнал у файл, глобальний обробник помилок
+    │   ├── Security/                 #   зашифроване зберігання ключа Steam
     │   └── ServiceCollectionExtensions.cs  # реєстрація залежностей (DI)
     └── SteamTracker.Tests/           # xUnit + Moq
 ```
@@ -227,6 +237,7 @@ SteamTracker/
 | [Архітектура](docs/architecture.md) | компоненти, взаємодія, ключові рішення |
 | [Модель даних](docs/db-model.md) | ER-діаграма; [SQL-схема](docs/schema.sql) |
 | [Стратегія тестування](docs/testing.md) | рівні тестів, крайові ситуації, правила для PR, запуск тестів і CI |
+| [Перевірка станів екранів](docs/ui-states-check.md) | стани «дані / порожньо / приватний / помилка» кожного екрана |
 | [Обробка помилок і журналювання](docs/error-handling.md) | що бачить користувач і що потрапляє в журнал при кожному збої; глобальні обробники |
 | [Безпека](docs/security.md) | ризики й заходи, перевірка історії git на витік ключа, SQL-ін'єкції, секрет-скан у CI |
 | [Презентація](docs/Steam_Tracker.pptx) | проблема, ідея, конкуренти |

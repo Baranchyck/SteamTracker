@@ -88,7 +88,7 @@
                         <TextBlock Text="Калькулятор цілі" Style="{StaticResource StatLabel}" />
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <TextBlock Text="Підняти прогрес на" VerticalAlignment="Center" FontSize="14" />
-                            <TextBox x:Name="TargetBox" Style="{StaticResource NumberBox}" Margin="10,0" MaxLength="3"
+                            <TextBox x:Name="TargetBox" Style="{StaticResource NumberBox}" ToolTip="На скільки відсоткових пунктів підняти прогрес" Margin="10,0" MaxLength="3"
                                      Text="10" TextChanged="Target_Changed" PreviewTextInput="Target_PreviewTextInput" />
                             <TextBlock Text="відсоткових пунктів" VerticalAlignment="Center" FontSize="14" />
                         </StackPanel>
@@ -111,7 +111,7 @@
             <Border Grid.Row="1" Style="{StaticResource SectionCard}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
-                        <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Style="{StaticResource SortComboBox}"
+                        <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Style="{StaticResource SortComboBox}" ToolTip="Сортування досягнень"
                                   VerticalAlignment="Center" SelectionChanged="Sort_Changed">
                             <ComboBoxItem Content="Сортування: від найпоширеніших" Tag="Easiest" IsSelected="True" />
                             <ComboBoxItem Content="Сортування: від найрідкісніших" Tag="Rarest" />

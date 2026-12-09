@@ -88,7 +88,7 @@
                 <Border Grid.Column="0" Style="{StaticResource SectionCard}">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top">
-                            <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Style="{StaticResource SortComboBox}"
+                            <ComboBox x:Name="SortBox" DockPanel.Dock="Right" Style="{StaticResource SortComboBox}" ToolTip="Сортування списку ігор"
                                       VerticalAlignment="Top" Margin="0,2,0,0" SelectionChanged="Sort_Changed">
                                 <ComboBoxItem Content="За часом, спадання" Tag="{x:Static models:LibrarySort.PlaytimeDesc}" IsSelected="True" />
                                 <ComboBoxItem Content="За назвою" Tag="{x:Static models:LibrarySort.NameAsc}" />
@@ -114,9 +114,10 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="48" />
                                             <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="2*" />
                                             <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="110" />
+                                            <!-- Смужка вужчає разом із вікном, щоб на мінімальній ширині лишалась видимою назва гри -->
+                                            <ColumnDefinition Width="*" MaxWidth="110" />
                                             <ColumnDefinition Width="12" />
                                             <ColumnDefinition Width="84" />
                                         </Grid.ColumnDefinitions>
