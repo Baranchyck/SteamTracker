@@ -192,7 +192,7 @@ public partial class FriendsRadarView : UserControl
         {
             case DataStatus.Private:
                 ShowState(StateKind.Private, "Список друзів прихований",
-                    "Steam не віддає список друзів. Відкрий: Steam → Профіль → Налаштування приватності → Список друзів → Відкрито.",
+                    "Steam не віддає список друзів. " + PrivacyHint.FriendsList,
                     "Перевірити знову", Reload);
                 return true;
             case DataStatus.Error:

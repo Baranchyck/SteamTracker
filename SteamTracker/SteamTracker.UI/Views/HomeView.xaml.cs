@@ -93,7 +93,7 @@ public partial class HomeView : UserControl
             {
                 case DataStatus.Private:
                     ShowLibraryUnavailable(BannerKind.Warning,
-                        "Бібліотека прихована. Відкрий: Steam → Профіль → Налаштування приватності → Game details → Public.",
+                        "Бібліотека прихована. " + PrivacyHint.GameDetails,
                         "Перевірити знову");
                     return;
                 case DataStatus.Error:
@@ -211,7 +211,7 @@ public partial class HomeView : UserControl
             {
                 case DataStatus.Private:
                     ShowFriendsUnavailable(BannerKind.Warning,
-                        "Список друзів прихований. Відкрий: Steam → Профіль → Налаштування приватності → Friends list → Public.",
+                        "Список друзів прихований. " + PrivacyHint.FriendsList,
                         "Перевірити знову");
                     return;
                 case DataStatus.Error:

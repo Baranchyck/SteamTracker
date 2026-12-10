@@ -213,7 +213,7 @@ public partial class LibraryView : UserControl
         {
             case DataStatus.Private:
                 ShowState(StateKind.Private, "Профіль приватний",
-                    "Steam не віддає список ігор. Відкрий: Steam → Профіль → Налаштування приватності → Game details → Public.",
+                    "Steam не віддає список ігор. " + PrivacyHint.GameDetails,
                     "Перевірити знову", Reload);
                 return true;
             case DataStatus.Error:

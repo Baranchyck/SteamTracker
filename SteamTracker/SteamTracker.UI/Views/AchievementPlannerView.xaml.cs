@@ -296,7 +296,7 @@ public partial class AchievementPlannerView : UserControl
         {
             case DataStatus.Private:
                 ShowState(StateKind.Private, "Профіль приватний",
-                    "Steam не віддає досягнення. Відкрий: Steam → Профіль → Налаштування приватності → Game details → Public.",
+                    "Steam не віддає досягнення. " + PrivacyHint.GameDetails,
                     "Перевірити знову", Reload);
                 return true;
             case DataStatus.Error:
