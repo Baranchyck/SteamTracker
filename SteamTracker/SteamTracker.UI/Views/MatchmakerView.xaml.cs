@@ -63,12 +63,34 @@ public partial class MatchmakerView : UserControl
         // Користувач пішов з екрана — запити більше не потрібні
         Unloaded += (_, _) =>
         {
-            _friendsCts?.Cancel();
-            _searchCts?.Cancel();
+            if (_friendsCts is not null)
+            {
+                _friendsCts.Cancel();
+                _needsLoad = true;
+            }
+
+            if (_searchCts is not null)
+            {
+                // Пошук перервано: при поверненні не «Порівнюємо…» назавжди, а підказка, щоб запустити його знову
+                _searchCts.Cancel();
+                ShowHint();
+            }
         };
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e) => await LoadFriendsAsync();
+    // Головне вікно тримає екран між переходами (AC 23.2), тож дані вантажимо лише при першому показі
+    // або якщо попереднє завантаження перервав вихід з екрана
+    private bool _needsLoad = true;
+
+    // Вибір учасників і результат пошуку лишаються між переходами (AC 23.2)
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_needsLoad)
+        {
+            _needsLoad = false;
+            await LoadFriendsAsync();
+        }
+    }
 
     // ---------- склад ----------
 

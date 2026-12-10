@@ -40,10 +40,28 @@ public partial class LibraryView : UserControl
         _isReady = true;
         Loaded += OnLoaded;
         // Користувач пішов з екрана — запит більше не потрібен
-        Unloaded += (_, _) => _loadCts?.Cancel();
+        Unloaded += (_, _) =>
+        {
+            if (_loadCts is not null)
+            {
+                _loadCts.Cancel();
+                _needsLoad = true;
+            }
+        };
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e) => await LoadAsync(includeOverview: true);
+    // Головне вікно тримає екран між переходами (AC 23.2), тож дані вантажимо лише при першому показі
+    // або якщо попереднє завантаження перервав вихід з екрана
+    private bool _needsLoad = true;
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_needsLoad)
+        {
+            _needsLoad = false;
+            await LoadAsync(includeOverview: true);
+        }
+    }
 
     private async void Sort_Changed(object sender, SelectionChangedEventArgs e)
     {

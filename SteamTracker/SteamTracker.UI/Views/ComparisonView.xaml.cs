@@ -49,10 +49,29 @@ public partial class ComparisonView : UserControl
         _isReady = true;
         Loaded += OnLoaded;
         // Користувач пішов з екрана — запит більше не потрібен
-        Unloaded += (_, _) => _loadCts?.Cancel();
+        Unloaded += (_, _) =>
+        {
+            if (_loadCts is not null)
+            {
+                _loadCts.Cancel();
+                _needsLoad = true;
+            }
+        };
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e) => await LoadAsync(reloadGames: true);
+    // Головне вікно тримає екран між переходами (AC 23.2), тож дані вантажимо лише при першому показі
+    // або якщо попереднє завантаження перервав вихід з екрана
+    private bool _needsLoad = true;
+
+    // Перерване завантаження повторюємо повністю: вибрана гра лишається, якщо вона є в бібліотеці
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_needsLoad)
+        {
+            _needsLoad = false;
+            await LoadAsync(reloadGames: true);
+        }
+    }
 
     /// <param name="reloadGames">true — заново отримати бібліотеку для вибору гри, false — лише порівняння для вибраної гри.</param>
     private async Task LoadAsync(bool reloadGames)

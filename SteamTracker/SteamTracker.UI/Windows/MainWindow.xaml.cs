@@ -22,6 +22,10 @@ public partial class MainWindow : Window
     private readonly IAuthService _auth;
     private readonly IProfileStatusService _status;
     private readonly ViewFactory _views;
+
+    // Екрани, які вже відкривали в цьому вікні: при поверненні той самий екран з вибраним і завантаженим (AC 23.2).
+    // Після виходу з акаунту головне вікно створюється заново, тож екрани попереднього користувача не лишаються
+    private readonly Dictionary<string, UserControl> _screens = new();
     private readonly ILogger<MainWindow> _logger;
     private readonly DispatcherTimer _statusTimer;
     private CancellationTokenSource? _statusCts;
@@ -180,7 +184,13 @@ public partial class MainWindow : Window
     {
         if (e.OriginalSource is RadioButton { Tag: string screen })
         {
-            MainContent.Content = _views.Create(screen);
+            if (!_screens.TryGetValue(screen, out var view))
+            {
+                view = _views.Create(screen);
+                _screens[screen] = view;
+            }
+
+            MainContent.Content = view;
         }
     }
 }

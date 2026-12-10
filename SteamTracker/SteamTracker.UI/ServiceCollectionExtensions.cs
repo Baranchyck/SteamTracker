@@ -225,7 +225,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    // Transient: кожен перехід у меню створює свіжий екран зі своїм станом завантаження
+    // Transient: кожне головне вікно (тобто кожен вхід) отримує свої екрани; між переходами в меню їх тримає MainWindow
     private static IServiceCollection AddScreen<TView>(this IServiceCollection services, string tag)
         where TView : class
     {

@@ -49,12 +49,40 @@ public partial class AchievementPlannerView : UserControl
         // Користувач пішов з екрана — запити більше не потрібні
         Unloaded += (_, _) =>
         {
-            _gamesCts?.Cancel();
-            _planCts?.Cancel();
+            if (_gamesCts is not null)
+            {
+                _gamesCts.Cancel();
+                _needsLoad = true;
+            }
+
+            if (_planCts is not null)
+            {
+                _planCts.Cancel();
+                _needsPlan = true;
+            }
         };
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e) => await LoadGamesAsync();
+    // Головне вікно тримає екран між переходами (AC 23.2), тож дані вантажимо лише при першому показі
+    // або якщо попереднє завантаження перервав вихід з екрана
+    private bool _needsLoad = true;
+
+    // Перервано лише план вибраної гри: перезавантажуємо його, не скидаючи вибір гри
+    private bool _needsPlan;
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_needsLoad)
+        {
+            _needsLoad = _needsPlan = false;
+            await LoadGamesAsync();
+        }
+        else if (_needsPlan && GameBox.SelectedItem is GameOption game)
+        {
+            _needsPlan = false;
+            await LoadPlanAsync(game.AppId);
+        }
+    }
 
     private async Task LoadGamesAsync()
     {
@@ -138,7 +166,6 @@ public partial class AchievementPlannerView : UserControl
             }
 
             _plan = result.Value ?? new AchievementPlan(appId, 0, 0, Array.Empty<PlannedAchievement>());
-            ClampTarget();
             RenderProgress();
             UpdateRoadmap();
 
@@ -180,16 +207,6 @@ public partial class AchievementPlannerView : UserControl
         RemainingBadgeText.Text = plan.Remaining.Count.ToString();
     }
 
-    // Ціль, яка лишилась з попередньої гри, могла стати недосяжною: зменшуємо до максимуму для нової
-    private void ClampTarget()
-    {
-        var maxPoints = (int)Math.Floor(100 - _plan!.Percent);
-        if (maxPoints >= 1 && int.TryParse(TargetBox.Text, out var points) && points > maxPoints)
-        {
-            TargetBox.Text = maxPoints.ToString();
-        }
-    }
-
     // Калькулятор цілі: рахує по вже завантаженому плану, без запитів у мережу
     private void UpdateRoadmap()
     {
@@ -212,20 +229,10 @@ public partial class AchievementPlannerView : UserControl
 
         TargetBox.IsEnabled = true;
 
-        // Підняти можна щонайбільше до 100%
-        var maxPoints = (int)Math.Floor(100 - plan.Percent);
-        if (maxPoints < 1)
+        // Ціль, що доводить прогрес до 100% і вище, — це всі незакриті досягнення (AC 10.3): так рахує сам BuildRoadmap
+        if (!GoalInput.TryParse(TargetBox.Text, GoalInput.MaxPoints, out var points))
         {
-            _roadmapIds = plan.Remaining.Select(a => a.ApiName).ToHashSet();
-            ShowRoadmapHint($"До 100% лишилось менше одного пункту: закрий останні {AchievementFormat.Achievements(plan.Remaining.Count)}.",
-                isError: false);
-            RenderRows();
-            return;
-        }
-
-        if (!GoalInput.TryParse(TargetBox.Text, maxPoints, out var points))
-        {
-            ShowRoadmapHint($"Введи число від 1 до {maxPoints}.", isError: true);
+            ShowRoadmapHint($"Введи число від 1 до {GoalInput.MaxPoints}.", isError: true);
             RenderRows();
             return;
         }

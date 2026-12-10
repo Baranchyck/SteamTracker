@@ -26,4 +26,12 @@ public class GoalInputTests
     [InlineData("99999999999")] // не влазить в int
     public void TryParse_BadInput_IsRejected(string text) =>
         Assert.False(GoalInput.TryParse(text, maxPoints: 30, out _));
+
+    // AC 10.3: екран більше не обрізає ціль до «100 мінус поточний прогрес» — усе, що доводить до 100%, приймається
+    [Theory]
+    [InlineData("38", true)]
+    [InlineData("100", true)]
+    [InlineData("101", false)]
+    public void TryParse_ScreenLimit_AllowsTargetsUpTo100(string text, bool expected) =>
+        Assert.Equal(expected, GoalInput.TryParse(text, GoalInput.MaxPoints, out _));
 }
