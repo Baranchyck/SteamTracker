@@ -106,7 +106,7 @@ public partial class ComparisonView : UserControl
                 {
                     case DataStatus.Private:
                         ShowState(StateKind.Private, "Бібліотека прихована",
-                            "Без списку ігор нема що порівнювати. Відкрий: Steam → Профіль → Налаштування приватності → Game details → Public.",
+                            "Без списку ігор нема що порівнювати. " + PrivacyHint.GameDetails,
                             "Перевірити знову", ReloadAll);
                         return;
                     case DataStatus.Error:
@@ -139,7 +139,7 @@ public partial class ComparisonView : UserControl
             {
                 case DataStatus.Private:
                     ShowState(StateKind.Private, "Список друзів прихований",
-                        "Steam не віддає список друзів. Відкрий: Steam → Профіль → Налаштування приватності → Список друзів → Відкрито.",
+                        "Steam не віддає список друзів. " + PrivacyHint.FriendsList,
                         "Перевірити знову", ReloadComparison);
                     return;
                 case DataStatus.Error:
