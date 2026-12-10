@@ -41,10 +41,29 @@ public partial class FriendsRadarView : UserControl
         _isReady = true;
         Loaded += OnLoaded;
         // Користувач пішов з екрана — запит більше не потрібен
-        Unloaded += (_, _) => _loadCts?.Cancel();
+        Unloaded += (_, _) =>
+        {
+            if (_loadCts is not null)
+            {
+                _loadCts.Cancel();
+                _needsLoad = true;
+            }
+        };
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e) => await LoadAsync(includeAll: true);
+    // Головне вікно тримає екран між переходами (AC 23.2), тож дані вантажимо лише при першому показі
+    // або якщо попереднє завантаження перервав вихід з екрана
+    private bool _needsLoad = true;
+
+    // Статуси оновлюються кнопкою «Оновити», а не кожним поверненням на екран
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_needsLoad)
+        {
+            _needsLoad = false;
+            await LoadAsync(includeAll: true);
+        }
+    }
 
     /// <param name="includeAll">
     /// true — заново отримати всіх друзів (легенда, лічильники), false — лише перемкнути фільтр.
