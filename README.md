@@ -70,70 +70,60 @@ Steam зберігає багато даних про гравця, але по�
 
 ---
 
-## Де взяти збірку
-
-Кожен push у `main` після успішних тестів публікує готовий застосунок. SDK і клонування репозиторію не потрібні.
-
-1. Відкрий [запуски CI на `main`](https://github.com/Baranchyck/SteamTracker/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush) і вибери останній успішний.
-2. Внизу сторінки, в розділі **Artifacts**, завантаж `SteamTracker-win-x64` (потрібен вхід у GitHub).
-3. Розпакуй архів. На комп'ютері має бути [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0).
-4. Запусти `SteamTracker.UI.exe`. Без ключа Steam натисни «Подивитися без ключа», і застосунок відкриється на тестових даних.
-
-Артефакти зберігаються на GitHub обмежений час (типово 90 днів).
-
----
-
 ## Запуск
 
-### Що потрібно
+Застосунок запускається без жодних налаштувань у файлах: ключ Steam вводиться прямо у вікні при першому запуску, а вхід — через сторінку Steam у браузері.
 
-- Windows 10/11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+### 1. Запусти застосунок
 
-### Швидкий запуск без Steam (фейкові дані)
+**Готова збірка (без SDK і клонування).** Кожен push у `main` після успішних тестів публікує `.exe`:
 
-Так можна запустити застосунок без Steam API ключа й без інтернету: замість Steam використовуються тестові дані з `SteamTracker.UI/Fakes/Data/`.
+1. Відкрий [запуски CI на `main`](https://github.com/Baranchyck/SteamTracker/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush) і вибери останній успішний.
+2. Внизу сторінки, в розділі **Artifacts**, завантаж `SteamTracker-win-x64` (потрібен вхід у GitHub; артефакти зберігаються ~90 днів).
+3. Розпакуй архів і запусти `SteamTracker.UI.exe`. Потрібен [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-1. Склонуй репозиторій:
-
-   ```bash
-   git clone https://github.com/Baranchyck/SteamTracker.git
-   ```
-
-2. З кореня репозиторію запусти:
-
-   ```bash
-   dotnet run --project SteamTracker/SteamTracker.UI
-   ```
-
-3. У вікні «Підключи Steam» натисни «Подивитися без ключа».
-
-Відкриється вікно входу. Після «Увійти через Steam» (≈1,5 с) відкривається головне вікно з тестовим користувачем `test_player`.
-
-Щоб відкривати тестові дані одразу, без цього вікна, створи `SteamTracker/SteamTracker.UI/appsettings.json` з `{ "UseFakes": true }`. Додаткові прапорці фейків там же (шаблон — [appsettings.example.json](SteamTracker/SteamTracker.UI/appsettings.example.json)):
-
-| Ключ | Що робить |
-|---|---|
-| `Fakes:HasSavedSession` | `true` — при старті користувач уже залогінений |
-| `Fakes:SimulateFailure` | `true` — вхід завершується помилкою |
-
-### Запуск зі справжнім Steam
-
-Потрібен Steam Web API key: https://steamcommunity.com/dev/apikey (потрібен акаунт Steam і будь-який домен, наприклад `localhost`).
-
-**Ключ ніколи не комітимо.** Без ключа (і без `"UseFakes": true`) застосунок при старті попросить ввести ключ або запропонує подивитися без нього.
-
-**Для розробки — user-secrets.** З папки `SteamTracker/`:
+**Або з коду.** Потрібні Windows 10/11 і [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0):
 
 ```bash
-dotnet user-secrets set "Steam:ApiKey" "<твій ключ>" --project SteamTracker.UI
+git clone https://github.com/Baranchyck/SteamTracker.git
+cd SteamTracker
+dotnet run --project SteamTracker/SteamTracker.UI
 ```
 
-Секрет зберігається поза репозиторієм, у `%APPDATA%\Microsoft\UserSecrets\`.
+### 2. Підключи Steam (лише перший раз)
 
-**Для зібраного `.exe` — просто запусти його.** Застосунок попросить ключ, перевірить його у Steam і збереже зашифрованим у `%LocalAppData%\SteamTracker\steam-api-key.bin`. Щоб змінити ключ, видали цей файл і запусти застосунок знову.
+Відкриється вікно «Підключи Steam»:
 
-**Інший спосіб — `appsettings.json`.** Скопіюй `SteamTracker.UI/appsettings.example.json` в `appsettings.json` поруч із `.exe` (або в `SteamTracker.UI/` перед `dotnet build`; `dotnet publish` цей файл навмисно не копіює, щоб ключ не потрапив у збірку для роздачі), впиши ключ і постав `"UseFakes": false`. `appsettings.json` є в `.gitignore`. Якщо ключ задано в обох місцях, user-secrets мають пріоритет.
+1. Натисни «Отримати ключ на сайті Steam →» — відкриється https://steamcommunity.com/dev/apikey. Увійди в Steam, у полі «Domain» напиши `localhost` і скопіюй ключ.
+2. Встав ключ і натисни «Зберегти». Застосунок перевірить його у Steam і збереже зашифрованим (DPAPI) у `%LocalAppData%\SteamTracker\steam-api-key.bin`. Більше вводити не треба.
+
+Немає ключа або інтернету — натисни «Подивитися без ключа»: усі екрани відкриються на тестових даних (`test_player`).
+
+### 3. Увійди через Steam
+
+У вікні входу натисни «Увійти через Steam». У браузері відкриється сторінка Steam — увійди там своїм акаунтом (пароль бачить лише Steam, застосунок отримує тільки SteamID). Після цього відкриється головне вікно з твоїми іграми й друзями.
+
+Наступні запуски відкривають застосунок одразу, без входу, доки не натиснеш «Вийти».
+
+> Деякі дані видно, лише якщо в налаштуваннях приватності Steam відкриті «Ігрові подробиці» і «Список друзів». Інакше застосунок покаже підказку, що саме відкрити.
+
+### Для розробників
+
+- **Змінити ключ** — видали `%LocalAppData%\SteamTracker\steam-api-key.bin` і запусти застосунок знову.
+- **Ключ через user-secrets** (тоді вікно ключа не з'являється). З папки `SteamTracker/`:
+
+  ```bash
+  dotnet user-secrets set "Steam:ApiKey" "<твій ключ>" --project SteamTracker.UI
+  ```
+
+  Секрет зберігається поза репозиторієм, у `%APPDATA%\Microsoft\UserSecrets\`. **Ключ ніколи не комітимо.**
+- **Ключ через `appsettings.json`.** Скопіюй `SteamTracker.UI/appsettings.example.json` в `appsettings.json` (поруч із `.exe` або в `SteamTracker.UI/` перед `dotnet build`), впиши ключ і постав `"UseFakes": false`. Файл є в `.gitignore`, а `dotnet publish` його навмисно не копіює. Якщо ключ задано в обох місцях, user-secrets мають пріоритет.
+- **Одразу тестові дані, без вікна ключа** — `{ "UseFakes": true }` в `appsettings.json`. Додаткові прапорці (шаблон — [appsettings.example.json](SteamTracker/SteamTracker.UI/appsettings.example.json)):
+
+  | Ключ | Що робить |
+  |---|---|
+  | `Fakes:HasSavedSession` | `true` — при старті користувач уже залогінений |
+  | `Fakes:SimulateFailure` | `true` — вхід завершується помилкою |
 
 ### Логи
 
