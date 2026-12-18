@@ -19,7 +19,7 @@ namespace SteamTracker.UI;
 
 public partial class App : Application
 {
-    private const string SetupHelpUrl = "https://github.com/Baranchyck/SteamTracker#запуск-зі-справжнім-steam";
+    private const string SetupHelpUrl = "https://github.com/Baranchyck/SteamTracker#запуск";
 
     private ServiceProvider? _provider;
     private ILoggerFactory? _loggerFactory;
